@@ -26,10 +26,10 @@ public class KeepAliveService extends Service {
         Notification n = b.setContentTitle("Korbi's Roulette 2/3").setContentText("Vorlesen / Sprache läuft").setSmallIcon(getApplicationInfo().icon).setContentIntent(open).setOngoing(true).build();
         if (Build.VERSION.SDK_INT >= 29) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
         else startForeground(1, n);
-        if (lock == null) {
-            lock = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "korbi:keepalive");
-            lock.acquire(4 * 60 * 60 * 1000L); // safety net: never hold the CPU forever
-        }
+        if (lock == null) lock = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "korbi:keepalive");
+        // Every spin restarts the service, which renews the lock: it only runs out if nobody plays for 4 h.
+        if (lock.isHeld()) lock.release();
+        lock.acquire(4 * 60 * 60 * 1000L);
         return START_NOT_STICKY;
     }
 

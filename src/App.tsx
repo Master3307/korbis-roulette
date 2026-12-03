@@ -49,9 +49,11 @@ export function App() {
     applyKeepAwake(keepAwake);
   }, [keepAwake]);
 
+  // Spin count renews the service's wake lock (it times out after 4 h of no play).
+  const spinCount = useStore((s) => s.sessions.find((x) => x.id === s.activeId)?.spins.length ?? 0);
   useEffect(() => {
     applyBackground(readAloud);
-  }, [readAloud]);
+  }, [readAloud, spinCount]);
 
   useEffect(() => {
     setupStatusBar();

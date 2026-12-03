@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.1 – 2026-12-03
+
+- Screen-off read-aloud: the wake lock now times out after 4 h without play (renewed by every
+  spin) and the service stops when the app is swiped away or no session is active.
+- Overall statistics: the saved group matching the current selection is highlighted.
+
 ## 1.7.0 – 2026-12-03
 
 - **Branded as "Korbi's Roulette 2/3"** (two-thirds game) – name, start screen and about card.
