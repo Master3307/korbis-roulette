@@ -10,7 +10,7 @@ import { StatsScreen } from './screens/StatsScreen';
 import { SessionsScreen } from './screens/SessionsScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { analyzeSpins } from './logic/pool';
-import { applyBackground, onStopReading, applyKeepAwake, applyOrientation, setupStatusBar, tapFeedback } from './native';
+import { applyBackground, notificationsAllowed, onStopReading, applyKeepAwake, applyOrientation, setupStatusBar, tapFeedback } from './native';
 import { initVoiceControl, registerVoiceHelp, setAppVisible } from './voiceControl';
 import { openVoiceHelpSheet } from './ui/VoiceUi';
 import { openHowTo } from './ui/Extras';
@@ -59,7 +59,7 @@ export function App() {
       const st = useStore.getState();
       let ask = false;
       // First time: explain in plain words, then let Android ask (notification permission).
-      if (readAloud && !st.settings.askedBackground && Capacitor.isNativePlatform()) {
+      if (readAloud && !st.settings.askedBackground && Capacitor.isNativePlatform() && !(await notificationsAllowed())) {
         st.updateSettings({ askedBackground: true });
         const t = STRINGS[st.settings.lang];
         ask = await confirmDialog({ title: t.bgPermTitle, message: t.bgPermMsg, confirmLabel: t.permOk, cancelLabel: t.permLater });

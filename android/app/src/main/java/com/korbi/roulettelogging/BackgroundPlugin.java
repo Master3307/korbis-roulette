@@ -47,6 +47,11 @@ public class BackgroundPlugin extends Plugin {
         call.resolve();
     }
 
+    @PluginMethod
+    public void checkNotifications(PluginCall call) {
+        answer(call);
+    }
+
     /** Android 13+: ask once to show the "reading is running" notification. */
     @PluginMethod
     public void requestNotifications(PluginCall call) {

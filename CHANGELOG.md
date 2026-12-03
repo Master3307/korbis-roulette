@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.5 – 2026-12-03
+
+- Permission explanations only appear when the permission is not already granted.
+
 ## 1.9.4 – 2026-12-03
 - The reading notification is useful: shows the last number and the whole pool (expand it), updates
   with every spin, tap opens the app, and a **Stopp** button switches reading off.
