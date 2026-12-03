@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.2 – 2026-12-03
+
+- Screen-off read-aloud: every spin renews the wake lock, so a long evening no longer ends the
+  audio after 4 h.
+
 ## 1.7.1 – 2026-12-03
 
 - Screen-off read-aloud: the wake lock now times out after 4 h without play (renewed by every
