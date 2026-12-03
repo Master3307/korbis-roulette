@@ -75,21 +75,25 @@ async function readLoop(gen: number) {
       i = 0;
       continue;
     }
-    useVoiceUi.setState({ readingIndex: i });
+    // In the background the WebView throttles timers, which cut the reading after a few laps.
+    // So read the whole lap as ONE utterance (pauses come from the punctuation): only the
+    // speech engine's own "finished" callback drives the loop, no timers.
+    const background = NATIVE && !appVisible;
+    useVoiceUi.setState({ readingIndex: background ? null : i });
     try {
-      await speak(String(pool[i]), useStore.getState().settings.lang, rate());
+      await speak(background ? pool.map((n) => `${n}.`).join(' ') + ' . .' : String(pool[i]), useStore.getState().settings.lang, rate());
       failures = 0;
     } catch {
       failures++;
-      if (failures >= 3) {
-        // No working voice on this phone: tell the user once instead of failing silently.
-        feedback('', t().ttsMissing, false);
-        useVoiceUi.setState({ readingIndex: null });
-        return;
-      }
-      await sleep(800);
+      // Keep trying: a short audio-focus loss must not end the reading for good.
+      if (failures === 3) feedback('', t().ttsMissing, false);
+      await sleep(Math.min(800 * failures, 5000));
     }
     if (gen !== readGen) return;
+    if (background) {
+      i = 0;
+      continue;
+    }
     await sleep(Math.round(550 / rate()));
     i++;
   }

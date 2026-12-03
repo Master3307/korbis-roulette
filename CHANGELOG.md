@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.9.2 – 2026-12-03
+
+- Fix: read aloud in the background no longer cuts out after a few rounds. With the app in the
+  background the whole pool is read as one phrase (no timers between numbers, which Android
+  throttles), and a failed speak call is retried instead of ending the reading for good.
+  Highlighting of the current number only shows while the app is on screen.
+
 ## 1.9.1 – 2026-12-03
 
 - Fix: read aloud no longer starts over at slot 1 when you leave the app or come back to it –
