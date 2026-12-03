@@ -19,6 +19,7 @@ export function ThrowerPicker({ value, onChange }: { value: string; onChange: (v
   const t = useT();
   const saved = useStore((s) => s.settings.throwerNames);
   const forget = useStore((s) => s.forgetThrower);
+  const remember = useStore((s) => s.rememberThrower);
   const defaults = LETTERS.map((l) => `${t.throwerPrefix} ${l}`);
   const custom = saved.filter((n) => !defaults.includes(n));
   return (
@@ -37,7 +38,7 @@ export function ThrowerPicker({ value, onChange }: { value: string; onChange: (v
           </span>
         ))}
       </div>
-      <input className="input" value={value} maxLength={30} placeholder={t.throwerPlaceholder} onChange={(e) => onChange(e.target.value)} />
+      <input className="input" value={value} maxLength={30} placeholder={t.throwerPlaceholder} onChange={(e) => onChange(e.target.value)} onBlur={() => remember(value)} />
     </div>
   );
 }

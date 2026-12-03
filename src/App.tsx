@@ -10,7 +10,8 @@ import { StatsScreen } from './screens/StatsScreen';
 import { SessionsScreen } from './screens/SessionsScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { analyzeSpins } from './logic/pool';
-import { applyBackground, notificationsAllowed, onStopReading, applyKeepAwake, applyOrientation, setupStatusBar, tapFeedback } from './native';
+import { notificationInfo } from './logic/readout';
+import { applyBackground, notificationsAllowed, onStopReading, stopWasPressed, applyKeepAwake, applyOrientation, setupStatusBar, tapFeedback } from './native';
 import { initVoiceControl, registerVoiceHelp, setAppVisible } from './voiceControl';
 import { openVoiceHelpSheet } from './ui/VoiceUi';
 import { openHowTo } from './ui/Extras';
@@ -52,31 +53,33 @@ export function App() {
     applyKeepAwake(keepAwake);
   }, [keepAwake]);
 
-  // Spin count renews the service's wake lock (it times out after 4 h of no play).
-  const spinCount = useStore((s) => s.sessions.find((x) => x.id === s.activeId)?.spins.length ?? 0);
+  // Changes whenever the notification content changes; every change also renews the wake lock.
+  const notifKey = useStore((s) => {
+    const a = s.sessions.find((x) => x.id === s.activeId);
+    return `${a?.spins.length ?? 0}|${a?.spins.at(-1)?.n}|${a?.poolSize}|${s.settings.lang}`;
+  });
   useEffect(() => {
     (async () => {
-      const st = useStore.getState();
       let ask = false;
       // First time: explain in plain words, then let Android ask (notification permission).
-      if (readAloud && !st.settings.askedBackground && Capacitor.isNativePlatform() && !(await notificationsAllowed())) {
-        st.updateSettings({ askedBackground: true });
-        const t = STRINGS[st.settings.lang];
+      if (readAloud && !useStore.getState().settings.askedBackground && Capacitor.isNativePlatform() && !(await notificationsAllowed())) {
+        const t = STRINGS[useStore.getState().settings.lang];
+        useStore.getState().updateSettings({ askedBackground: true });
         ask = await confirmDialog({ title: t.bgPermTitle, message: t.bgPermMsg, confirmLabel: t.permOk, cancelLabel: t.permLater });
       }
-      const t = STRINGS[st.settings.lang];
+      // Read the state only now: the dialog may have taken a while.
+      const st = useStore.getState();
       const s = st.sessions.find((x) => x.id === st.activeId);
       const pool = s ? analyzeSpins(s.spins).recency.slice(0, s.poolSize) : [];
-      applyBackground(
-        readAloud,
-        { title: t.bgNotifTitle, text: pool.length ? t.bgNotifLast(pool[0]) : t.bgNotifIdle, big: pool.length ? t.bgNotifPool(pool.join(' · ')) : '', stop: t.bgNotifStop },
-        ask,
-      );
+      applyBackground(readAloud, notificationInfo(pool, STRINGS[st.settings.lang]), ask);
     })();
-  }, [readAloud, spinCount]);
+  }, [readAloud, notifKey]);
 
   useEffect(() => {
-    const stop = onStopReading(() => useStore.getState().updateSettings({ readAloud: false }));
+    const stop = onStopReading(() => {
+      void stopWasPressed(); // delivered: clear the flag
+      useStore.getState().updateSettings({ readAloud: false });
+    });
     return () => void stop.then((h) => h?.remove());
   }, []);
 
@@ -91,7 +94,10 @@ export function App() {
       }
       CapApp.minimizeApp();
     });
-    const state = CapApp.addListener('appStateChange', ({ isActive }) => setAppVisible(isActive));
+    const state = CapApp.addListener('appStateChange', ({ isActive }) => {
+      setAppVisible(isActive);
+      if (isActive) void stopWasPressed().then((s) => s && useStore.getState().updateSettings({ readAloud: false }));
+    });
     const onVis = () => setAppVisible(document.visibilityState === 'visible');
     document.addEventListener('visibilitychange', onVis);
     return () => {

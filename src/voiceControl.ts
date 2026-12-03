@@ -9,6 +9,7 @@ import { Capacitor } from '@capacitor/core';
 import { create } from 'zustand';
 import { analyzeSpins, displayPool } from './logic/pool';
 import { parseAlternatives, type VoiceCommand } from './logic/voice';
+import { lapText } from './logic/readout';
 import { confirmDialog } from './ui/dialog';
 import { ensureMicPermission, hasMicPermission, listenOnce, recognitionAvailable, speak, stopListening, stopSpeaking } from './speech';
 import { READ_RATES, useStore } from './store';
@@ -82,7 +83,7 @@ async function readLoop(gen: number) {
     const background = NATIVE && !appVisible;
     useVoiceUi.setState({ readingIndex: background ? null : i });
     try {
-      await speak(background ? pool.map((n) => `${n}.`).join(' ') + ' . .' : String(pool[i]), useStore.getState().settings.lang, rate());
+      await speak(background ? lapText(pool) : String(pool[i]), useStore.getState().settings.lang, rate());
       failures = 0;
     } catch {
       failures++;

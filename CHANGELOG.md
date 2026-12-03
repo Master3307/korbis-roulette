@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.7 – 2026-12-03
+
+- Fix: typing a thrower name in the session menu no longer saves every half-typed name.
+- Fix: removing a saved thrower name (✕) stays removed after restarting the app.
+- Fix: background reading no longer risks saying "siebzehnte" – numbers are separated by commas.
+- Fix: the notification shows the right last number after a correction, pool-size or language change.
+- Fix: the notification's Stopp button also works if the app was asleep when it was pressed.
+
 ## 1.9.6 – 2026-12-03
 
 - Fix: the reading notification now shows its content (last number, pool) also on the lock screen

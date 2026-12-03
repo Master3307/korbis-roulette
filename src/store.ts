@@ -80,6 +80,7 @@ interface State {
   resumeSession(id: string): void;
   deleteSession(id: string): void;
   updateSettings(patch: Partial<Settings>): void;
+  rememberThrower(name: string): void;
   forgetThrower(name: string): void;
   deleteAll(): void;
 }
@@ -205,7 +206,6 @@ export const useStore = create<State>()(
 
       updateSession: (id, patch) =>
         set((st) => ({
-          settings: remember(st.settings, patch.thrower),
           sessions: st.sessions.map((s) =>
             s.id === id
               ? {
@@ -254,6 +254,8 @@ export const useStore = create<State>()(
             defaultPoolSize: clampPoolSize(patch.defaultPoolSize ?? st.settings.defaultPoolSize),
           },
         })),
+
+      rememberThrower: (name) => set((st) => ({ settings: remember(st.settings, name) })),
 
       forgetThrower: (name) =>
         set((st) => ({ settings: { ...st.settings, throwerNames: st.settings.throwerNames.filter((n) => n !== name) } })),
@@ -308,8 +310,8 @@ function sanitize(persisted: unknown, current: State): State {
       {
         ...current.settings,
         ...(p.settings ?? {}),
-        // v1.8 users: keep the names they already used.
-        throwerNames: [...(p.settings?.throwerNames ?? []), ...sessions.map((s) => s.thrower ?? '')],
+        // v1.8 users (no saved list yet): take over the names they already used, once.
+        throwerNames: [...(p.settings?.throwerNames ?? []), ...(p.settings?.throwerNames ? [] : sessions.map((s) => s.thrower ?? ''))],
       },
       current.settings,
     ),

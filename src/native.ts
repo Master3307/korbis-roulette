@@ -47,7 +47,7 @@ export async function applyOrientation(mode: Orientation) {
   }
 }
 
-const Background = registerPlugin<{ start(o: { title: string; text: string; big: string; stop: string }): Promise<void>; stop(): Promise<void>; addListener(e: 'stopReading', cb: () => void): Promise<{ remove(): Promise<void> }>; requestNotifications(): Promise<{ granted: boolean }>; checkNotifications(): Promise<{ granted: boolean }> }>('Background');
+const Background = registerPlugin<{ start(o: { title: string; text: string; big: string; stop: string }): Promise<void>; stop(): Promise<void>; addListener(e: 'stopReading', cb: () => void): Promise<{ remove(): Promise<void> }>; requestNotifications(): Promise<{ granted: boolean }>; checkNotifications(): Promise<{ granted: boolean }>; consumeStop(): Promise<{ stopped: boolean }> }>('Background');
 
 /** Foreground service so read-aloud keeps going with the screen off. */
 export interface BgInfo {
@@ -62,6 +62,16 @@ export async function notificationsAllowed(): Promise<boolean> {
   if (!isNative) return true;
   try {
     return (await Background.checkNotifications()).granted;
+  } catch {
+    return false;
+  }
+}
+
+/** True if Stop was pressed in the notification while the page was asleep. */
+export async function stopWasPressed(): Promise<boolean> {
+  if (!isNative) return false;
+  try {
+    return (await Background.consumeStop()).stopped;
   } catch {
     return false;
   }

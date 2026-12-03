@@ -19,6 +19,8 @@ import com.getcapacitor.annotation.PermissionCallback;
 )
 public class BackgroundPlugin extends Plugin {
     private static BackgroundPlugin instance;
+    /** Stop was pressed while the web page could not hear it (screen off). */
+    private static boolean stopPending = false;
 
     @Override
     public void load() {
@@ -27,11 +29,13 @@ public class BackgroundPlugin extends Plugin {
 
     /** The notification's Stop button: tell the app to stop reading. */
     static void stopReading() {
+        stopPending = true;
         if (instance != null) instance.notifyListeners("stopReading", new JSObject());
     }
 
     @PluginMethod
     public void start(PluginCall call) {
+        stopPending = false; // reading was switched on again
         Intent i = new Intent(getContext(), KeepAliveService.class);
         i.putExtra("title", call.getString("title", ""));
         i.putExtra("text", call.getString("text", ""));
@@ -39,6 +43,15 @@ public class BackgroundPlugin extends Plugin {
         i.putExtra("stop", call.getString("stop", "Stop"));
         ContextCompat.startForegroundService(getContext(), i);
         call.resolve();
+    }
+
+    /** True once if Stop was pressed in the notification. */
+    @PluginMethod
+    public void consumeStop(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("stopped", stopPending);
+        stopPending = false;
+        call.resolve(r);
     }
 
     @PluginMethod
