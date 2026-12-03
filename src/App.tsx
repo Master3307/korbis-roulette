@@ -1,7 +1,9 @@
 import { useEffect } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { STRINGS } from './i18n/strings';
 import { App as CapApp } from '@capacitor/app';
 import { useStore, useT, type Tab } from './store';
-import { DialogHost, useDialogs } from './ui/dialog';
+import { confirmDialog, DialogHost, useDialogs } from './ui/dialog';
 import { IconPlay, IconSessions, IconSettings, IconStats } from './ui/icons';
 import { PlayScreen } from './screens/PlayScreen';
 import { StatsScreen } from './screens/StatsScreen';
@@ -52,7 +54,17 @@ export function App() {
   // Spin count renews the service's wake lock (it times out after 4 h of no play).
   const spinCount = useStore((s) => s.sessions.find((x) => x.id === s.activeId)?.spins.length ?? 0);
   useEffect(() => {
-    applyBackground(readAloud);
+    (async () => {
+      const st = useStore.getState();
+      let ask = false;
+      // First time: explain in plain words, then let Android ask (notification permission).
+      if (readAloud && !st.settings.askedBackground && Capacitor.isNativePlatform()) {
+        st.updateSettings({ askedBackground: true });
+        const t = STRINGS[st.settings.lang];
+        ask = await confirmDialog({ title: t.bgPermTitle, message: t.bgPermMsg, confirmLabel: t.permOk, cancelLabel: t.permLater });
+      }
+      applyBackground(readAloud, ask);
+    })();
   }, [readAloud, spinCount]);
 
   useEffect(() => {

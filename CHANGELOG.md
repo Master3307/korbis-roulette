@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.3 – 2026-12-03
+
+- Permissions are explained first: turning on read aloud (notification) or using voice input
+  (microphone) for the first time shows a short plain-language message, then Android's prompt.
+  "Nicht jetzt" skips it; reading still works, the notification may just be hidden.
+
 ## 1.9.2 – 2026-12-03
 
 - Fix: read aloud in the background no longer cuts out after a few rounds. With the app in the

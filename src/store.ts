@@ -47,6 +47,9 @@ export interface Settings {
   poolSort: boolean;
   /** Spot neighbour calls ("17 mit Nachbarn", 2·2) in the pool. */
   neighbourMode: boolean;
+  /** The friendly explanation before a permission prompt was shown once. */
+  askedBackground: boolean;
+  askedMic: boolean;
   /** Thrower names to offer again when starting a session. */
   throwerNames: string[];
   /** How many hot and how many cold numbers the statistics show. */
@@ -137,6 +140,8 @@ export const useStore = create<State>()(
         neighbourMode: true,
         hotCount: 8,
         throwerNames: [],
+        askedBackground: false,
+        askedMic: false,
         seenIntro: false,
       },
       tab: 'play',
@@ -327,6 +332,8 @@ function sanitizeSettings(raw: Settings, d: Settings): Settings {
     neighbourMode: !!s.neighbourMode,
     hotCount: Number.isInteger(s.hotCount) && s.hotCount >= 3 && s.hotCount <= 18 ? s.hotCount : d.hotCount,
     throwerNames: [...new Set((Array.isArray(s.throwerNames) ? s.throwerNames : []).map((n) => String(n).trim().slice(0, 30)).filter(Boolean))],
+    askedBackground: !!s.askedBackground,
+    askedMic: !!s.askedMic,
     seenIntro: !!s.seenIntro,
   };
 }

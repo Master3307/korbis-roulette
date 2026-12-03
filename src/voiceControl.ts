@@ -9,7 +9,8 @@ import { Capacitor } from '@capacitor/core';
 import { create } from 'zustand';
 import { analyzeSpins, displayPool } from './logic/pool';
 import { parseAlternatives, type VoiceCommand } from './logic/voice';
-import { ensureMicPermission, listenOnce, recognitionAvailable, speak, stopListening, stopSpeaking } from './speech';
+import { confirmDialog } from './ui/dialog';
+import { ensureMicPermission, hasMicPermission, listenOnce, recognitionAvailable, speak, stopListening, stopSpeaking } from './speech';
 import { READ_RATES, useStore } from './store';
 import { STRINGS } from './i18n/strings';
 import { tapFeedback } from './native';
@@ -114,6 +115,12 @@ export async function startListening() {
   if (!(await recognitionAvailable())) {
     feedback('', s.micUnavailable, false);
     return;
+  }
+  // Explain in plain words before Android shows its own prompt (once).
+  if (!useStore.getState().settings.askedMic && !(await hasMicPermission())) {
+    useStore.getState().updateSettings({ askedMic: true });
+    const ok = await confirmDialog({ title: s.micPermTitle, message: s.micPermMsg, confirmLabel: s.permOk, cancelLabel: s.permLater });
+    if (!ok) return;
   }
   if (!(await ensureMicPermission())) {
     feedback('', s.micDenied, false);

@@ -66,6 +66,15 @@ export async function recognitionAvailable(): Promise<boolean> {
   }
 }
 
+export async function hasMicPermission(): Promise<boolean> {
+  if (!isNative) return true;
+  try {
+    return (await SpeechRecognition.checkPermissions()).speechRecognition === 'granted';
+  } catch {
+    return false;
+  }
+}
+
 /** Ask for microphone permission. Returns true when granted. */
 export async function ensureMicPermission(): Promise<boolean> {
   if (!isNative) return true; // browser asks by itself
