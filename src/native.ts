@@ -1,4 +1,4 @@
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import { KeepAwake } from '@capacitor-community/keep-awake';
 import { StatusBar, Style } from '@capacitor/status-bar';
@@ -42,6 +42,19 @@ export async function applyOrientation(mode: Orientation) {
   try {
     if (mode === 'auto') await ScreenOrientation.unlock();
     else await ScreenOrientation.lock({ orientation: mode });
+  } catch {
+    /* not critical */
+  }
+}
+
+const Background = registerPlugin<{ start(): Promise<void>; stop(): Promise<void> }>('Background');
+
+/** Foreground service so read-aloud keeps going with the screen off. */
+export async function applyBackground(on: boolean) {
+  if (!isNative) return;
+  try {
+    if (on) await Background.start();
+    else await Background.stop();
   } catch {
     /* not critical */
   }

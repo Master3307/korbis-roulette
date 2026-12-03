@@ -4,6 +4,7 @@ dist-apk/
 *.log
 .DS_Store
 coverage/
+voice-messages
 
 # Android signing – NEVER commit
 *.jks

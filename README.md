@@ -1,4 +1,4 @@
-# Korbi's Roulette Logging
+# Korbi's Roulette 2/3
 
 A simple Android app (German / English) for logging roulette numbers in a
 **rolling pool** ("Stammzahlen"), plus statistics. For educational purposes.
@@ -84,3 +84,7 @@ Then run `pnpm icons` and `pnpm apk`. The SVG sources of the placeholders are in
 ---
 
 *Every spin is independent. No statistic can predict the next number. Please play responsibly.*
+
+## Credits
+
+Thanks to **Michael Fischer** for motivating me and giving me the task to build this app.

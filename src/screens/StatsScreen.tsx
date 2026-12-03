@@ -65,6 +65,7 @@ export function StatsScreen() {
 
 function SessionStats({ session }: { session: Session }) {
   const t = useT();
+  const k = useStore((s) => s.settings.hotCount);
   const deleteSpin = useStore((s) => s.deleteSpin);
   const stats = useMemo(() => computeStats(session.spins), [session.spins]);
   const pool = useMemo(() => analyzeSpins(session.spins).recency.slice(0, session.poolSize), [session.spins, session.poolSize]);
@@ -105,7 +106,7 @@ function SessionStats({ session }: { session: Session }) {
 
           <HotCold stats={stats} t={t} />
 
-          <NeighbourStats hot={hotNumbers(session.spins, 6)} counts={stats.counts} total={stats.total} t={t} pool={pool} />
+          <NeighbourStats hot={hotNumbers(session.spins, k)} counts={stats.counts} total={stats.total} t={t} pool={pool} />
 
           <Card title={t.sleepers}>
             <div className="chip-list">
@@ -137,14 +138,19 @@ function SessionStats({ session }: { session: Session }) {
 
 function OverallStats({ sessions }: { sessions: Session[] }) {
   const t = useT();
-  const { counted, stats } = useMemo(() => {
-    const counted = sessions.filter((s) => !s.practice);
-    return { counted, stats: mergeStats(counted.map((s) => computeStats(s.spins))) };
-  }, [sessions]);
-  const practiceCount = sessions.length - counted.length;
+  const k = useStore((s) => s.settings.hotCount);
+  // null = default: every session that is not practice.
+  const [picked, setPicked] = useState<string[] | null>(null);
+  const counted = useMemo(
+    () => (picked ? sessions.filter((s) => picked.includes(s.id)) : sessions.filter((s) => !s.practice)),
+    [sessions, picked],
+  );
+  const stats = useMemo(() => mergeStats(counted.map((s) => computeStats(s.spins))), [counted]);
+  const practiceCount = picked ? 0 : sessions.length - counted.length;
 
   return (
     <>
+      <SessionPicker sessions={sessions} ids={counted.map((s) => s.id)} onPick={setPicked} />
       <div className="tiles">
         <StatTile label={t.sessionsCounted} value={counted.length} />
         <StatTile label={t.spins} value={stats.total} />
@@ -159,13 +165,84 @@ function OverallStats({ sessions }: { sessions: Session[] }) {
             <Wheel mode="heat" counts={stats.counts} />
           </Card>
           <HotCold stats={stats} t={t} />
-          <NeighbourStats hot={ranked(stats.counts).filter((n) => stats.counts[n] > 0).slice(0, 6)} counts={stats.counts} total={stats.total} t={t} />
+          <NeighbourStats hot={ranked(stats.counts).filter((n) => stats.counts[n] > 0).slice(0, k)} counts={stats.counts} total={stats.total} t={t} />
           <Chances stats={stats} t={t} />
           <Streaks stats={stats} t={t} />
           <Frequency counts={stats.counts} t={t} />
         </>
       )}
     </>
+  );
+}
+
+/** Choose which sessions make up the overall numbers; save a choice as a named group (e.g. one thrower). */
+function SessionPicker({ sessions, ids, onPick }: { sessions: Session[]; ids: string[]; onPick: (ids: string[] | null) => void }) {
+  const t = useT();
+  const groups = useStore((s) => s.groups);
+  const saveGroup = useStore((s) => s.saveGroup);
+  const deleteGroup = useStore((s) => s.deleteGroup);
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState('');
+  if (!sessions.length) return null;
+  const toggle = (id: string) => onPick(ids.includes(id) ? ids.filter((i) => i !== id) : [...ids, id]);
+  return (
+    <Card
+      title={t.pickTitle}
+      right={
+        <button className="info-btn" onClick={() => setOpen(!open)}>
+          {open ? '▲' : '▼'} {t.pickChange}
+        </button>
+      }
+    >
+      <div className="chip-list">
+        <button className="btn btn-plain" onClick={() => onPick(null)}>
+          {t.pickAll}
+        </button>
+        {groups.map((g) => (
+          <span key={g.id} className="group-chip">
+            <button className="btn btn-plain" onClick={() => onPick(g.sessionIds)}>
+              👤 {g.name}
+            </button>
+            <button
+              className="info-btn"
+              aria-label={t.delete}
+              onClick={async () => {
+                if (await confirmDialog({ title: g.name, message: t.pickDeleteConfirm, confirmLabel: t.delete, cancelLabel: t.cancel, danger: true })) deleteGroup(g.id);
+              }}
+            >
+              ✕
+            </button>
+          </span>
+        ))}
+      </div>
+      {open && (
+        <>
+          <div className="pick-list">
+            {sessions.map((s) => (
+              <label key={s.id} className="pick-row">
+                <input type="checkbox" checked={ids.includes(s.id)} onChange={() => toggle(s.id)} />
+                <span>{s.name}</span>
+                <small>{s.spins.length}</small>
+              </label>
+            ))}
+          </div>
+          <div className="pick-save">
+            <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t.pickNamePlaceholder} maxLength={30} />
+            <button
+              className="btn btn-gold"
+              disabled={!ids.length || !name.trim()}
+              onClick={() => {
+                saveGroup(name, ids);
+                setName('');
+              }}
+            >
+              {t.pickSave}
+            </button>
+          </div>
+        </>
+      )}
+      <p className="hint">{t.pickHint}</p>
+    </Card>
   );
 }
 
@@ -195,9 +272,10 @@ function KeyFigures({ stats, t }: { stats: Stats; t: Strings }) {
 }
 
 function HotCold({ stats, t }: { stats: Stats; t: Strings }) {
+  const k = useStore((s) => s.settings.hotCount);
   const order = ranked(stats.counts);
-  const hot = order.slice(0, 6).filter((n) => stats.counts[n] > 0);
-  const cold = order.slice(-6).reverse();
+  const hot = order.slice(0, k).filter((n) => stats.counts[n] > 0);
+  const cold = order.slice(-k).reverse();
   return (
     <div className="two-col">
       <Card title={`🔥 ${t.hot}`}>

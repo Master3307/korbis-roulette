@@ -8,54 +8,51 @@ export interface NeighbourCall {
   center: number;
   /** The pockets it covers, in wheel order (left … center … right). */
   covers: number[];
+  /** Covered pockets that are NOT in the pool (extra chips). */
+  missing: number[];
 }
 
 export interface NeighbourPlan {
   calls: NeighbourCall[];
   /** Pool numbers not covered by a call, ascending. */
   singles: number[];
-  /** number -> index of the call that covers it. */
+  /** number -> index of the call that covers it (pool numbers only). */
   coveredBy: Map<number, number>;
 }
 
+/** A call needs at least this many of its 5 pockets in the pool. */
+export const NB_MIN = 3;
+
 /**
  * Smart neighbour detection: which pool numbers can be played as
- * "X mit Nachbarn" (X plus `side` neighbours left and right on the wheel)
- * without betting on a single number that is NOT in the pool?
- *
- * Looks for unbroken stretches of pool numbers around the wheel and cuts
- * each stretch into as many whole blocks of 2·side+1 as fit. Everything
- * left over is played as single numbers. Blocks never overlap, so no
- * number is bet twice.
+ * "X mit Nachbarn" (X plus `side` neighbours left and right on the wheel)?
+ * A block of 2·side+1 pockets counts when at least NB_MIN of them are in the
+ * pool – the rest are shown as "missing" (the ball lands in that area anyway).
+ * Blocks with the most pool numbers win; blocks never overlap.
  */
 export function neighbourPlan(pool: readonly number[], side = NB_SIDE): NeighbourPlan {
   const inPool = new Set(pool);
   const block = 2 * side + 1;
-  const calls: NeighbourCall[] = [];
-  const coveredBy = new Map<number, number>();
   const W = WHEEL_ORDER.length;
+  const taken = new Set<number>();
+  const found: { at: number; covers: number[] }[] = [];
 
-  // Start right after a pocket that is not in the pool, so no stretch is split
-  // at the wrap-around. (All 37 in the pool cannot happen: max pool is 36.)
-  const start = WHEEL_ORDER.findIndex((n) => !inPool.has(n));
-  if (start !== -1 && side >= 0) {
-    let run: number[] = [];
-    const flush = () => {
-      for (let b = 0; b + block <= run.length; b += block) {
-        const covers = run.slice(b, b + block);
-        const idx = calls.push({ center: covers[side], covers }) - 1;
-        covers.forEach((n) => coveredBy.set(n, idx));
-      }
-      run = [];
-    };
-    for (let i = 1; i <= W; i++) {
-      const n = WHEEL_ORDER[(start + i) % W];
-      if (inPool.has(n)) run.push(n);
-      else flush();
+  for (let want = block; want >= Math.min(NB_MIN, block); want--) {
+    for (let at = 0; at < W; at++) {
+      const covers = Array.from({ length: block }, (_, d) => WHEEL_ORDER[(at + d) % W]);
+      if (covers.some((n) => taken.has(n))) continue;
+      if (covers.filter((n) => inPool.has(n)).length !== want) continue;
+      covers.forEach((n) => taken.add(n));
+      found.push({ at, covers });
     }
-    flush();
   }
 
+  found.sort((a, b) => a.at - b.at);
+  const coveredBy = new Map<number, number>();
+  const calls = found.map(({ covers }, i) => {
+    covers.forEach((n) => inPool.has(n) && coveredBy.set(n, i));
+    return { center: covers[side], covers, missing: covers.filter((n) => !inPool.has(n)) };
+  });
   const singles = [...inPool].filter((n) => !coveredBy.has(n)).sort((a, b) => a - b);
   return { calls, singles, coveredBy };
 }

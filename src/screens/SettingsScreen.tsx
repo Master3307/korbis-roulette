@@ -133,6 +133,11 @@ export function SettingsScreen() {
         <p className="hint">{t.orientHint}</p>
       </Card>
 
+      <Card title={t.hotCountTitle}>
+        <Stepper value={settings.hotCount} onChange={(hotCount) => update({ hotCount })} min={3} max={18} presets={[6, 8, 10, 12]} />
+        <p className="hint">{t.hotCountHint}</p>
+      </Card>
+
       <Card title={t.defaultPool}>
         <Stepper
           value={settings.defaultPoolSize}
@@ -182,7 +187,9 @@ export function SettingsScreen() {
         <p className="hint">
           {t.version} {__APP_VERSION__}
         </p>
+        <p className="hint">{t.tagline}</p>
         <p className="disclaimer">{t.disclaimer}</p>
+        <p className="hint">♥ {t.credit}</p>
       </Card>
       <GamblingNote />
     </div>

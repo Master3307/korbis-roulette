@@ -7,7 +7,7 @@ import { PlayScreen } from './screens/PlayScreen';
 import { StatsScreen } from './screens/StatsScreen';
 import { SessionsScreen } from './screens/SessionsScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
-import { applyKeepAwake, applyOrientation, setupStatusBar, tapFeedback } from './native';
+import { applyBackground, applyKeepAwake, applyOrientation, setupStatusBar, tapFeedback } from './native';
 import { initVoiceControl, registerVoiceHelp, setAppVisible } from './voiceControl';
 import { openVoiceHelpSheet } from './ui/VoiceUi';
 import { openHowTo } from './ui/Extras';
@@ -19,6 +19,7 @@ export function App() {
   const setTab = useStore((s) => s.setTab);
   const textScale = useStore((s) => s.settings.textScale);
   const keepAwake = useStore((s) => s.settings.keepAwake);
+  const readAloud = useStore((s) => s.settings.readAloud);
   const lang = useStore((s) => s.settings.lang);
   const orientation = useStore((s) => s.settings.orientation);
 
@@ -47,6 +48,10 @@ export function App() {
   useEffect(() => {
     applyKeepAwake(keepAwake);
   }, [keepAwake]);
+
+  useEffect(() => {
+    applyBackground(readAloud);
+  }, [readAloud]);
 
   useEffect(() => {
     setupStatusBar();

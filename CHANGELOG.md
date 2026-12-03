@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.7.0 – 2026-12-03
+
+- **Branded as "Korbi's Roulette 2/3"** (two-thirds game) – name, start screen and about card.
+- Credit: thanks to Michael Fischer for motivating the app (Settings → About, README).
+- **Neighbours like before**: a call is shown as soon as 3 of its 5 pockets are in your pool;
+  pockets missing from the pool are dimmed, the strip shows "+N" extra chips.
+- **Hot and cold numbers adjustable**: default now 8 (was 6), 3–18 under Settings.
+- **Choose sessions for the overall statistics** and save the choice under a name
+  (e.g. "Werfer A") – one overall evaluation per thrower, plus the full "Alle".
+- **Read aloud with the screen off** (foreground service + wake lock). Untested on a device.
+- Not done: linking phones for groups (needs a server).
+
 ## 1.6.0 – 2026-11-24
 
 - **Smart neighbours ("17 mit Nachbarn")**: the app now spots when 5 numbers of your pool sit

@@ -20,8 +20,8 @@ export function NewSession() {
   return (
     <div className="screen screen-scroll">
       <div className="brand">
-        <div className="brand-title">Korbi's Roulette</div>
-        <div className="brand-sub">Logging</div>
+        <div className="brand-title">Korbi's Roulette <span className="brand-23">2/3</span></div>
+        <div className="brand-sub">{t.tagline}</div>
       </div>
 
       <div className="intro-btns">

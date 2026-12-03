@@ -35,6 +35,7 @@ export function NeighbourStrip({ pool }: { pool: number[] }) {
           {plan.calls.map((c, i) => (
             <span className="nb-call" key={c.center} style={{ '--nb-c': nbColor(i) } as React.CSSProperties}>
               <Chip n={c.center} size="sm" />
+              {c.missing.length > 0 && <small className="nb-plus">+{c.missing.length}</small>}
             </span>
           ))}
           {plan.singles.length > 0 && <span className="nb-singles">{t.nbSinglesShort(plan.singles.length)}</span>}
@@ -48,11 +49,11 @@ export function NeighbourStrip({ pool }: { pool: number[] }) {
 }
 
 /** "17 with neighbours" picture: 2 25 [17] 34 6. */
-function CallRow({ covers, center, color }: { covers: number[]; center: number; color?: string }) {
+function CallRow({ covers, center, color, missing = [] }: { covers: number[]; center: number; color?: string; missing?: number[] }) {
   return (
     <div className="nb-group" style={color ? ({ '--nb-c': color } as React.CSSProperties) : undefined}>
       {covers.map((x) => (
-        <span key={x} className={`nb-cell ${x === center ? 'nb-center' : ''}`}>
+        <span key={x} className={`nb-cell ${x === center ? 'nb-center' : ''} ${missing.includes(x) ? 'nb-miss' : ''}`}>
           <Chip n={x} size="sm" />
         </span>
       ))}
@@ -103,7 +104,7 @@ function NeighbourSheet({ pool: given, close }: { pool?: number[]; close: () => 
           {plan.calls.map((c, i) => (
             <div className="nb-plan-call" key={c.center} style={{ '--nb-c': nbColor(i) } as React.CSSProperties}>
               <div className="nb-say">„{t.nbSay(c.center)}“</div>
-              <CallRow covers={c.covers} center={c.center} color={nbColor(i)} />
+              <CallRow covers={c.covers} center={c.center} color={nbColor(i)} missing={c.missing} />
             </div>
           ))}
           {plan.singles.length > 0 && (
