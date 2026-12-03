@@ -24,10 +24,13 @@ public class KeepAliveService extends Service {
         }
         NotificationManager nm = getSystemService(NotificationManager.class);
         if (Build.VERSION.SDK_INT >= 26) {
-            nm.createNotificationChannel(new NotificationChannel("keepalive", "Korbi's Roulette", NotificationManager.IMPORTANCE_LOW));
+            // New id: channel settings (lock-screen visibility) cannot be changed after creation.
+            NotificationChannel ch = new NotificationChannel("keepalive2", "Vorlesen / Reading", NotificationManager.IMPORTANCE_LOW);
+            ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+            nm.createNotificationChannel(ch);
         }
         PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
-        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, "keepalive") : new Notification.Builder(this);
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, "keepalive2") : new Notification.Builder(this);
         Intent stop = new Intent(this, KeepAliveService.class).setAction("STOP");
         PendingIntent stopPi = PendingIntent.getService(this, 1, stop, PendingIntent.FLAG_IMMUTABLE);
         String big = intent == null ? "" : intent.getStringExtra("big");
@@ -35,6 +38,7 @@ public class KeepAliveService extends Service {
             .setContentText(intent == null ? "" : intent.getStringExtra("text"))
             .setSmallIcon(getApplicationInfo().icon)
             .setContentIntent(open)
+            .setVisibility(Notification.VISIBILITY_PUBLIC) // show the numbers on the lock screen too
             .setOnlyAlertOnce(true)
             .setOngoing(true)
             .addAction(0, intent == null ? "Stop" : intent.getStringExtra("stop"), stopPi);

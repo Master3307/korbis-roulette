@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.6 – 2026-12-03
+
+- Fix: the reading notification now shows its content (last number, pool) also on the lock screen
+  and always has a text.
+
 ## 1.9.5 – 2026-12-03
 
 - Permission explanations only appear when the permission is not already granted.

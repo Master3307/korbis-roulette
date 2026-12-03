@@ -69,7 +69,7 @@ export function App() {
       const pool = s ? analyzeSpins(s.spins).recency.slice(0, s.poolSize) : [];
       applyBackground(
         readAloud,
-        { title: t.bgNotifTitle, text: pool.length ? t.bgNotifLast(pool[0]) : '', big: pool.length ? t.bgNotifPool(pool.join(' · ')) : '', stop: t.bgNotifStop },
+        { title: t.bgNotifTitle, text: pool.length ? t.bgNotifLast(pool[0]) : t.bgNotifIdle, big: pool.length ? t.bgNotifPool(pool.join(' · ')) : '', stop: t.bgNotifStop },
         ask,
       );
     })();
