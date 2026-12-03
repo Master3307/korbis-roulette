@@ -7,7 +7,7 @@ const st = () => useStore.getState();
 const active = () => st().sessions.find((s) => s.id === st().activeId)!;
 
 beforeEach(() => {
-  useStore.setState({ sessions: [], activeId: null, viewSessionId: null, tab: 'play' });
+  useStore.setState({ settings: { ...useStore.getState().settings, throwerNames: [] }, sessions: [], activeId: null, viewSessionId: null, tab: 'play' });
 });
 
 describe('throwers', () => {
@@ -15,6 +15,14 @@ describe('throwers', () => {
     st().startSession({ thrower: ' Werfer A ', poolSize: 5, practice: false });
     expect(active().thrower).toBe('Werfer A');
     expect(active().name.startsWith('Werfer A · ')).toBe(true);
+  });
+
+  it('remembers typed names, even after the session is deleted, until forgotten', () => {
+    st().startSession({ thrower: 'Hans', poolSize: 5, practice: false });
+    st().deleteSession(st().activeId!);
+    expect(st().settings.throwerNames).toEqual(['Hans']);
+    st().forgetThrower('Hans');
+    expect(st().settings.throwerNames).toEqual([]);
   });
 
   it('suggests the next unused thrower and lists throwers once', () => {

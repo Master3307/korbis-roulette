@@ -2186,3 +2186,5 @@ b {
 .thrower-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .play-thrower { display: block; margin-top: 2px; padding: 2px 0; background: none; border: 0; color: var(--gold-hi); font: inherit; font-size: 0.85rem; text-align: left; }
 .play-thrower b { text-decoration: underline; font-weight: 700; }
+
+.thrower-chip { display: inline-flex; align-items: center; gap: 2px; }

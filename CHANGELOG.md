@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.0 – 2026-12-03
+
+- **Saved thrower names**: a name you type once is remembered and shows up as a button next time
+  (also after the session is deleted). Tap ✕ next to it to remove it from the list.
+
 ## 1.8.1 – 2026-12-03
 
 - Simpler: one way to evaluate throwers. The "save a selection under a name" form is gone –

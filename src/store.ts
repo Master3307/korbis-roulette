@@ -47,6 +47,8 @@ export interface Settings {
   poolSort: boolean;
   /** Spot neighbour calls ("17 mit Nachbarn", 2·2) in the pool. */
   neighbourMode: boolean;
+  /** Thrower names to offer again when starting a session. */
+  throwerNames: string[];
   /** How many hot and how many cold numbers the statistics show. */
   hotCount: number;
   /** The "how it works" guide was shown once. */
@@ -75,6 +77,7 @@ interface State {
   resumeSession(id: string): void;
   deleteSession(id: string): void;
   updateSettings(patch: Partial<Settings>): void;
+  forgetThrower(name: string): void;
   deleteAll(): void;
 }
 
@@ -98,6 +101,12 @@ export function formatDateTime(ts: number, lang: Lang): string {
     hour: '2-digit',
     minute: '2-digit',
   });
+}
+
+/** Add a thrower name to the saved list (once). */
+function remember(settings: Settings, name?: string): Settings {
+  const n = name?.trim();
+  return n && !settings.throwerNames.includes(n) ? { ...settings, throwerNames: [...settings.throwerNames, n] } : settings;
 }
 
 function patchActive(state: State, fn: (s: Session) => Session): Partial<State> {
@@ -127,6 +136,7 @@ export const useStore = create<State>()(
         poolSort: false,
         neighbourMode: true,
         hotCount: 8,
+        throwerNames: [],
         seenIntro: false,
       },
       tab: 'play',
@@ -151,6 +161,7 @@ export const useStore = create<State>()(
           spins: [],
         };
         set((st) => ({
+          settings: remember(st.settings, thrower),
           // Only one active session at a time: close the old one.
           sessions: [
             session,
@@ -189,6 +200,7 @@ export const useStore = create<State>()(
 
       updateSession: (id, patch) =>
         set((st) => ({
+          settings: remember(st.settings, patch.thrower),
           sessions: st.sessions.map((s) =>
             s.id === id
               ? {
@@ -238,6 +250,9 @@ export const useStore = create<State>()(
           },
         })),
 
+      forgetThrower: (name) =>
+        set((st) => ({ settings: { ...st.settings, throwerNames: st.settings.throwerNames.filter((n) => n !== name) } })),
+
       deleteAll: () => set({ sessions: [], activeId: null, viewSessionId: null }),
     }),
     {
@@ -284,7 +299,15 @@ function sanitize(persisted: unknown, current: State): State {
     ...current,
     sessions,
     activeId,
-    settings: sanitizeSettings({ ...current.settings, ...(p.settings ?? {}) }, current.settings),
+    settings: sanitizeSettings(
+      {
+        ...current.settings,
+        ...(p.settings ?? {}),
+        // v1.8 users: keep the names they already used.
+        throwerNames: [...(p.settings?.throwerNames ?? []), ...sessions.map((s) => s.thrower ?? '')],
+      },
+      current.settings,
+    ),
   };
 }
 
@@ -303,6 +326,7 @@ function sanitizeSettings(raw: Settings, d: Settings): Settings {
     handsFree: !!s.handsFree,
     neighbourMode: !!s.neighbourMode,
     hotCount: Number.isInteger(s.hotCount) && s.hotCount >= 3 && s.hotCount <= 18 ? s.hotCount : d.hotCount,
+    throwerNames: [...new Set((Array.isArray(s.throwerNames) ? s.throwerNames : []).map((n) => String(n).trim().slice(0, 30)).filter(Boolean))],
     seenIntro: !!s.seenIntro,
   };
 }

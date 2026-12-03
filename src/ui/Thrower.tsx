@@ -14,18 +14,27 @@ export function nextThrower(prefix: string, sessions: readonly Session[], curren
   return [...names.slice(i + 1), ...names].find((n) => n !== current && !used.has(n)) ?? names[(i + 1) % names.length];
 }
 
-/** Big one-tap buttons for "who is throwing?" plus a free name field. */
+/** Big one-tap buttons for "who is throwing?" plus a free name field. Typed names are remembered. */
 export function ThrowerPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const t = useT();
-  const sessions = useStore((s) => s.sessions);
-  const names = [...new Set([...LETTERS.map((l) => `${t.throwerPrefix} ${l}`), ...throwersOf(sessions)])];
+  const saved = useStore((s) => s.settings.throwerNames);
+  const forget = useStore((s) => s.forgetThrower);
+  const defaults = LETTERS.map((l) => `${t.throwerPrefix} ${l}`);
+  const custom = saved.filter((n) => !defaults.includes(n));
   return (
     <div className="thrower-picker">
       <div className="thrower-chips">
-        {names.map((n) => (
-          <button key={n} className={`btn ${value === n ? 'btn-gold' : 'btn-plain'}`} aria-pressed={value === n} onClick={() => onChange(value === n ? '' : n)}>
-            👤 {n}
-          </button>
+        {[...defaults, ...custom].map((n) => (
+          <span key={n} className="thrower-chip">
+            <button className={`btn ${value === n ? 'btn-gold' : 'btn-plain'}`} aria-pressed={value === n} onClick={() => onChange(value === n ? '' : n)}>
+              👤 {n}
+            </button>
+            {custom.includes(n) && (
+              <button className="info-btn" aria-label={t.throwerForget(n)} onClick={() => forget(n)}>
+                ✕
+              </button>
+            )}
+          </span>
         ))}
       </div>
       <input className="input" value={value} maxLength={30} placeholder={t.throwerPlaceholder} onChange={(e) => onChange(e.target.value)} />
