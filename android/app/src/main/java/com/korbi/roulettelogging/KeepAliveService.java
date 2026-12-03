@@ -28,7 +28,7 @@ public class KeepAliveService extends Service {
         else startForeground(1, n);
         if (lock == null) {
             lock = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "korbi:keepalive");
-            lock.acquire();
+            lock.acquire(4 * 60 * 60 * 1000L); // safety net: never hold the CPU forever
         }
         return START_NOT_STICKY;
     }
@@ -37,6 +37,11 @@ public class KeepAliveService extends Service {
     public void onDestroy() {
         if (lock != null && lock.isHeld()) lock.release();
         super.onDestroy();
+    }
+
+    @Override
+    public void onTaskRemoved(Intent rootIntent) {
+        stopSelf();
     }
 
     @Override

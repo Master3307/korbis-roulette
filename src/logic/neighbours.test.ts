@@ -11,8 +11,8 @@ describe('neighbourPlan (smart 2·2 neighbour calls)', () => {
 
   it('still shows a call when 4 of the 5 pockets are in the pool', () => {
     const p = neighbourPlan([2, 25, 17, 34]);
-    expect(p.calls.length).toBe(1);
-    expect(p.calls[0].missing.length).toBe(1);
+    // two windows tie; the one that starts first on the wheel wins
+    expect(p.calls).toEqual([{ center: 25, covers: [21, 2, 25, 17, 34], missing: [21] }]);
     expect(p.singles).toEqual([]);
   });
 
@@ -47,6 +47,7 @@ describe('neighbourPlan (smart 2·2 neighbour calls)', () => {
     expect(neighbourPlan([])).toEqual({ calls: [], singles: [], coveredBy: new Map() });
     const all36 = WHEEL_ORDER.filter((n) => n !== 0);
     const p = neighbourPlan(all36);
-    expect(p.calls.length).toBeGreaterThanOrEqual(7);
+    expect(p.calls.length).toBe(7);
+    expect(p.singles.length).toBe(1);
   });
 });

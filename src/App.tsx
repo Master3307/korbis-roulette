@@ -19,7 +19,7 @@ export function App() {
   const setTab = useStore((s) => s.setTab);
   const textScale = useStore((s) => s.settings.textScale);
   const keepAwake = useStore((s) => s.settings.keepAwake);
-  const readAloud = useStore((s) => s.settings.readAloud);
+  const readAloud = useStore((s) => s.settings.readAloud && s.activeId !== null);
   const lang = useStore((s) => s.settings.lang);
   const orientation = useStore((s) => s.settings.orientation);
 

@@ -200,7 +200,10 @@ function SessionPicker({ sessions, ids, onPick }: { sessions: Session[]; ids: st
         </button>
         {groups.map((g) => (
           <span key={g.id} className="group-chip">
-            <button className="btn btn-plain" onClick={() => onPick(g.sessionIds)}>
+            <button
+              className={`btn ${g.sessionIds.length === ids.length && g.sessionIds.every((i) => ids.includes(i)) ? 'btn-gold' : 'btn-plain'}`}
+              onClick={() => onPick(g.sessionIds)}
+            >
               👤 {g.name}
             </button>
             <button

@@ -6,10 +6,22 @@ const st = () => useStore.getState();
 const active = () => st().sessions.find((s) => s.id === st().activeId)!;
 
 beforeEach(() => {
-  useStore.setState({ sessions: [], activeId: null, viewSessionId: null, tab: 'play' });
+  useStore.setState({ sessions: [], groups: [], activeId: null, viewSessionId: null, tab: 'play' });
 });
 
 describe('store', () => {
+  it('drops deleted sessions from saved groups and keeps the group', () => {
+    st().startSession({ poolSize: 5, practice: false });
+    const a = st().activeId!;
+    st().startSession({ poolSize: 5, practice: false });
+    const b = st().activeId!;
+    st().saveGroup('Werfer A', [a, b]);
+    st().deleteSession(a);
+    expect(st().groups).toEqual([{ id: expect.any(String), name: 'Werfer A', sessionIds: [b] }]);
+    st().deleteGroup(st().groups[0].id);
+    expect(st().groups).toEqual([]);
+  });
+
   it('starts a session with default name and pool size', () => {
     st().startSession({ poolSize: 24, practice: false });
     expect(active().poolSize).toBe(24);

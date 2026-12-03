@@ -30,8 +30,8 @@ A simple Android app (German / English) for logging roulette numbers in a
 - **Number keys like the casino table**: 3 rows (3 6 9 … / 2 5 8 … / 1 4 7 …) with 0 on the
   left, or big buttons with 6 per row.
 - **Sort the pool 0–36** with one tap ("Newest | 0–36") – only the view changes.
-- **Smart neighbours** ("17 mit Nachbarn", 2·2): spots when 5 pool numbers sit side by side on
-  the wheel, shows the call to announce and what is left as single numbers; each call gets its
+- **Smart neighbours** ("17 mit Nachbarn", 2·2): spots when at least 3 of 5 pockets side by side on
+  the wheel are in your pool, shows the call to announce and what is left as single numbers; each call gets its
   own colour in the pool. Statistics show how often the wheel areas of the hottest numbers were hit.
 - Built-in guide ("So funktioniert's") and an explanation of the two-thirds law.
 - Responsible-gambling help page (free German helpline, check-dein-spiel.de, OASIS self-exclusion).
