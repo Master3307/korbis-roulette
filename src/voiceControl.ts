@@ -160,8 +160,7 @@ export async function cancelListening() {
   listenGen++;
   useVoiceUi.setState({ listening: false });
   await stopListening();
-  // Going to the background must not interrupt reading on the phone.
-  if (!NATIVE) restartReading();
+  restartReading();
 }
 
 /** Carry out a recognised command. Returns a short phrase to say back. */
@@ -277,8 +276,7 @@ export function initVoiceControl() {
 
 export function setAppVisible(v: boolean) {
   appVisible = v;
-  if (!v) {
-    void cancelListening();
-  }
-  restartReading();
+  if (!v && useVoiceUi.getState().listening) void cancelListening();
+  // On the phone reading continues across background/foreground: restarting would start over at slot 1.
+  else if (!NATIVE) restartReading();
 }

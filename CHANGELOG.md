@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.1 – 2026-12-03
+
+- Fix: read aloud no longer starts over at slot 1 when you leave the app or come back to it –
+  it just carries on.
+
 ## 1.9.0 – 2026-12-03
 
 - **Saved thrower names**: a name you type once is remembered and shows up as a button next time
