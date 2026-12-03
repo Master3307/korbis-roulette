@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.1 – 2026-12-03
+
+- Simpler: one way to evaluate throwers. The "save a selection under a name" form is gone –
+  throwers get their buttons automatically. Ticking single sessions is still there, tucked
+  under "Sitzungen einzeln auswählen". The play screen shows "👤 Werfer A · Werfer wechseln".
+
 ## 1.8.0 – 2026-12-03
 
 - **Fix: read aloud kept going in the background.** It used to stop the moment the app left the

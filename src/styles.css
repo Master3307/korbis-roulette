@@ -2175,13 +2175,12 @@ b {
 }
 
 .brand-23 { color: var(--gold-hi); font-size: 1.15em; }
-.group-chip { display: inline-flex; align-items: center; gap: 2px; }
 .pick-list { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; max-height: 40vh; overflow-y: auto; }
 .pick-row { display: flex; align-items: center; gap: 10px; padding: 8px 4px; font-size: 1rem; }
 .pick-row input { width: 22px; height: 22px; flex: none; }
 .pick-row span { flex: 1; }
-.pick-save { display: flex; gap: 8px; margin-top: 8px; }
-.pick-save input { flex: 1; min-width: 0; }
+
+
 
 .thrower-picker { display: flex; flex-direction: column; gap: 8px; }
 .thrower-chips { display: flex; flex-wrap: wrap; gap: 8px; }

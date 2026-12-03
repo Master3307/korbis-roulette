@@ -19,13 +19,6 @@ export interface Session {
   spins: Spin[];
 }
 
-/** A saved "overall" evaluation over chosen sessions (e.g. one thrower). */
-export interface SessionGroup {
-  id: string;
-  name: string;
-  sessionIds: string[];
-}
-
 export type TextScale = 1 | 1.15 | 1.3;
 export type Tab = 'play' | 'stats' | 'sessions' | 'settings';
 
@@ -62,7 +55,6 @@ export interface Settings {
 
 interface State {
   sessions: Session[];
-  groups: SessionGroup[];
   activeId: string | null;
   settings: Settings;
   tab: Tab;
@@ -83,8 +75,6 @@ interface State {
   resumeSession(id: string): void;
   deleteSession(id: string): void;
   updateSettings(patch: Partial<Settings>): void;
-  saveGroup(name: string, sessionIds: string[]): void;
-  deleteGroup(id: string): void;
   deleteAll(): void;
 }
 
@@ -121,7 +111,6 @@ export const useStore = create<State>()(
   persist(
     (set, get) => ({
       sessions: [],
-      groups: [],
       activeId: null,
       settings: {
         lang: detectLang(),
@@ -236,7 +225,6 @@ export const useStore = create<State>()(
       deleteSession: (id) =>
         set((st) => ({
           sessions: st.sessions.filter((s) => s.id !== id),
-          groups: st.groups.map((g) => ({ ...g, sessionIds: g.sessionIds.filter((i) => i !== id) })),
           activeId: st.activeId === id ? null : st.activeId,
           viewSessionId: st.viewSessionId === id ? null : st.viewSessionId,
         })),
@@ -250,12 +238,7 @@ export const useStore = create<State>()(
           },
         })),
 
-      saveGroup: (name, sessionIds) =>
-        set((st) => ({ groups: [...st.groups, { id: uid(), name: name.trim() || '?', sessionIds }] })),
-
-      deleteGroup: (id) => set((st) => ({ groups: st.groups.filter((g) => g.id !== id) })),
-
-      deleteAll: () => set({ sessions: [], groups: [], activeId: null, viewSessionId: null }),
+      deleteAll: () => set({ sessions: [], activeId: null, viewSessionId: null }),
     }),
     {
       name: 'korbis-roulette-v1',
@@ -267,7 +250,7 @@ export const useStore = create<State>()(
         return p as unknown as State;
       },
       storage: createJSONStorage(() => prefsStorage),
-      partialize: (st) => ({ sessions: st.sessions, groups: st.groups, activeId: st.activeId, settings: st.settings }),
+      partialize: (st) => ({ sessions: st.sessions, activeId: st.activeId, settings: st.settings }),
       merge: (persisted, current) => sanitize(persisted, current),
       onRehydrateStorage: () => () => {
         useStore.setState({ hydrated: true });
@@ -296,16 +279,10 @@ function sanitize(persisted: unknown, current: State): State {
             : [],
         }))
     : [];
-  const groups = Array.isArray(p.groups)
-    ? p.groups
-        .filter((g) => g && typeof g.id === 'string' && Array.isArray(g.sessionIds))
-        .map((g) => ({ id: g.id, name: String(g.name ?? ''), sessionIds: g.sessionIds.filter((i) => sessions.some((s) => s.id === i)) }))
-    : [];
   const activeId = sessions.some((s) => s.id === p.activeId) ? (p.activeId as string) : null;
   return {
     ...current,
     sessions,
-    groups,
     activeId,
     settings: sanitizeSettings({ ...current.settings, ...(p.settings ?? {}) }, current.settings),
   };

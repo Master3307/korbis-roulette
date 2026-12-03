@@ -57,7 +57,7 @@ function ActivePlay({ session }: { session: Session }) {
           <VoiceBanner />
           <div className="play-name">{session.name}</div>
           <button className="play-thrower" onClick={() => openThrowerChange(session.id)}>
-            👤 {session.thrower ?? t.throwerNone} ⇄ <b>{t.throwerChange}</b>
+            👤 {session.thrower ?? t.throwerNone} · <b>{t.throwerChange}</b>
           </button>
           <div className="play-meta">
             {t.spin} <b>{session.spins.length}</b> ·{' '}

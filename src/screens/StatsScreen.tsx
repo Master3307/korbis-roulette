@@ -176,27 +176,15 @@ function OverallStats({ sessions }: { sessions: Session[] }) {
   );
 }
 
-/** Choose which sessions make up the overall numbers; save a choice as a named group (e.g. one thrower). */
+/** Choose whose numbers count: everyone, one thrower, or hand-picked sessions. */
 function SessionPicker({ sessions, ids, onPick }: { sessions: Session[]; ids: string[]; onPick: (ids: string[] | null) => void }) {
   const t = useT();
-  const groups = useStore((s) => s.groups);
   const throwers = throwersOf(sessions);
-  const saveGroup = useStore((s) => s.saveGroup);
-  const deleteGroup = useStore((s) => s.deleteGroup);
   const [open, setOpen] = useState(false);
-  const [name, setName] = useState('');
   if (!sessions.length) return null;
   const toggle = (id: string) => onPick(ids.includes(id) ? ids.filter((i) => i !== id) : [...ids, id]);
   return (
-    <Card
-      title={throwers.length ? t.throwerStatsTitle : t.pickTitle}
-      right={
-        <button className="info-btn" onClick={() => setOpen(!open)}>
-          {open ? '▲' : '▼'} {t.pickChange}
-        </button>
-      }
-    >
-      {throwers.length > 0 && <p className="hint">{t.throwerStatsHint}</p>}
+    <Card title={t.throwerStatsTitle}>
       <div className="chip-list">
         <button className="btn btn-plain" onClick={() => onPick(null)}>
           {t.pickAll}
@@ -210,53 +198,22 @@ function SessionPicker({ sessions, ids, onPick }: { sessions: Session[]; ids: st
             </button>
           );
         })}
-        {groups.map((g) => (
-          <span key={g.id} className="group-chip">
-            <button
-              className={`btn ${g.sessionIds.length === ids.length && g.sessionIds.every((i) => ids.includes(i)) ? 'btn-gold' : 'btn-plain'}`}
-              onClick={() => onPick(g.sessionIds)}
-            >
-              👤 {g.name}
-            </button>
-            <button
-              className="info-btn"
-              aria-label={t.delete}
-              onClick={async () => {
-                if (await confirmDialog({ title: g.name, message: t.pickDeleteConfirm, confirmLabel: t.delete, cancelLabel: t.cancel, danger: true })) deleteGroup(g.id);
-              }}
-            >
-              ✕
-            </button>
-          </span>
-        ))}
       </div>
+      <p className="hint">{throwers.length ? t.throwerStatsHint : t.throwerStatsEmpty}</p>
+      <button className="info-btn" onClick={() => setOpen(!open)}>
+        {open ? '▲' : '▼'} {t.pickChange}
+      </button>
       {open && (
-        <>
-          <div className="pick-list">
-            {sessions.map((s) => (
-              <label key={s.id} className="pick-row">
-                <input type="checkbox" checked={ids.includes(s.id)} onChange={() => toggle(s.id)} />
-                <span>{s.name}</span>
-                <small>{s.spins.length}</small>
-              </label>
-            ))}
-          </div>
-          <div className="pick-save">
-            <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t.pickNamePlaceholder} maxLength={30} />
-            <button
-              className="btn btn-gold"
-              disabled={!ids.length || !name.trim()}
-              onClick={() => {
-                saveGroup(name, ids);
-                setName('');
-              }}
-            >
-              {t.pickSave}
-            </button>
-          </div>
-        </>
+        <div className="pick-list">
+          {sessions.map((s) => (
+            <label key={s.id} className="pick-row">
+              <input type="checkbox" checked={ids.includes(s.id)} onChange={() => toggle(s.id)} />
+              <span>{s.name}</span>
+              <small>{s.spins.length}</small>
+            </label>
+          ))}
+        </div>
       )}
-      <p className="hint">{t.pickHint}</p>
     </Card>
   );
 }
