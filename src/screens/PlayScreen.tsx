@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { analyzeSpins, displayPool, MAX_POOL, MIN_POOL } from '../logic/pool';
 import { colorOf } from '../logic/roulette';
 import { useActiveSession, useStore, useT, type KeypadLayout, type Session } from '../store';
@@ -12,6 +12,7 @@ import { MicButton, ReadToggleButton, VoiceBanner, openVoiceHelpSheet } from '..
 import { useVoiceUi } from '../voiceControl';
 import { nbColor, NeighbourStrip, openHowTo, openNeighbourSheet } from '../ui/Extras';
 import { neighbourPlan } from '../logic/neighbours';
+import { nextThrower, ThrowerPicker } from '../ui/Thrower';
 import { EditSessionSheet } from './SessionsScreen';
 
 export function PlayScreen() {
@@ -55,6 +56,9 @@ function ActivePlay({ session }: { session: Session }) {
         <div className="play-head-text">
           <VoiceBanner />
           <div className="play-name">{session.name}</div>
+          <button className="play-thrower" onClick={() => openThrowerChange(session.id)}>
+            👤 {session.thrower ?? t.throwerNone} ⇄ <b>{t.throwerChange}</b>
+          </button>
           <div className="play-meta">
             {t.spin} <b>{session.spins.length}</b> ·{' '}
             <b>
@@ -178,6 +182,39 @@ function ActivePlay({ session }: { session: Session }) {
   );
 }
 
+function openThrowerChange(sessionId: string) {
+  openDialog((close) => <ThrowerChangeSheet sessionId={sessionId} close={close} />);
+}
+
+/** "Next thrower": ends this session and starts a fresh one with the same settings. */
+function ThrowerChangeSheet({ sessionId, close }: { sessionId: string; close: () => void }) {
+  const t = useT();
+  const sessions = useStore((s) => s.sessions);
+  const session = sessions.find((x) => x.id === sessionId);
+  const startSession = useStore((s) => s.startSession);
+  const [name, setName] = useState(() => nextThrower(t.throwerPrefix, sessions, session?.thrower));
+  if (!session) return null;
+  return (
+    <Sheet title={t.throwerChange}>
+      <ThrowerPicker value={name} onChange={setName} />
+      <p className="hint">{t.throwerChangeHint}</p>
+      <button
+        className="btn btn-gold btn-xl"
+        disabled={!name.trim()}
+        onClick={() => {
+          startSession({ thrower: name, poolSize: session.poolSize, practice: session.practice });
+          close();
+        }}
+      >
+        ▶ {t.throwerContinue(name.trim())}
+      </button>
+      <button className="btn btn-plain btn-lg" onClick={close}>
+        {t.cancel}
+      </button>
+    </Sheet>
+  );
+}
+
 function openSessionMenu(session: Session) {
   openDialog((close) => <SessionMenu sessionId={session.id} close={close} />);
 }
@@ -196,6 +233,10 @@ function SessionMenu({ sessionId, close }: { sessionId: string; close: () => voi
       <div className="sheet-section">
         <div className="field-label">{t.changePoolSize}</div>
         <Stepper value={session.poolSize} onChange={setPoolSize} min={MIN_POOL} max={MAX_POOL} presets={[12, 18, 24, 30]} />
+      </div>
+      <div className="sheet-section">
+        <div className="field-label">👤 {t.throwerLabel}</div>
+        <ThrowerPicker value={session.thrower ?? ''} onChange={(thrower) => updateSession(session.id, { thrower })} />
       </div>
       <Toggle
         checked={session.practice}

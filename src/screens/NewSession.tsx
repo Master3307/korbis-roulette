@@ -3,6 +3,7 @@ import { MAX_POOL, MIN_POOL } from '../logic/pool';
 import { formatDateTime, useStore, useT } from '../store';
 import { Card, Stepper, Toggle } from '../ui/components';
 import { tapFeedback } from '../native';
+import { ThrowerPicker } from '../ui/Thrower';
 import { GamblingNote, openAbout, openHowTo } from '../ui/Extras';
 
 export function NewSession() {
@@ -16,6 +17,7 @@ export function NewSession() {
   const [size, setSize] = useState(defaultSize);
   const [name, setName] = useState('');
   const [practice, setPractice] = useState(false);
+  const [thrower, setThrower] = useState('');
 
   return (
     <div className="screen screen-scroll">
@@ -38,6 +40,11 @@ export function NewSession() {
         <p className="hint center">{t.poolSizeHint}</p>
       </Card>
 
+      <Card title={`👤 ${t.throwerLabel}`}>
+        <ThrowerPicker value={thrower} onChange={setThrower} />
+        <p className="hint">{t.throwerHint}</p>
+      </Card>
+
       <Card>
         <label className="field">
           <span className="field-label">{t.sessionName}</span>
@@ -56,7 +63,7 @@ export function NewSession() {
         className="btn btn-gold btn-xl"
         onClick={() => {
           tapFeedback(true);
-          startSession({ name, poolSize: size, practice });
+          startSession({ name, thrower, poolSize: size, practice });
         }}
       >
         ▶ {t.startSession}

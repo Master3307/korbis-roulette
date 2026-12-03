@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.8.0 – 2026-12-03
+
+- **Fix: read aloud kept going in the background.** It used to stop the moment the app left the
+  screen; now it keeps reading with the screen off or in another app (needs "Vorlesen" on).
+- **Throwers made obvious:** pick "👤 Werfer A/B/C/D" (or type a name) when you start a session.
+  On the play screen, tap "👤 Werfer … ⇄ Werfer wechseln" to save the session and start the next
+  thrower's session with the same pool size – one tap.
+- **Per-thrower statistics automatically:** under Stats → Gesamt every thrower gets a button;
+  tap it to evaluate only their sessions. No manual ticking and saving needed (still possible).
+
 ## 1.7.2 – 2026-12-03
 
 - Screen-off read-aloud: every spin renews the wake lock, so a long evening no longer ends the

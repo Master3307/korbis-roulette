@@ -5,6 +5,7 @@
  * the app itself and enters numbers). Listening always has priority; reading
  * pauses and restarts from the top afterwards.
  */
+import { Capacitor } from '@capacitor/core';
 import { create } from 'zustand';
 import { analyzeSpins, displayPool } from './logic/pool';
 import { parseAlternatives, type VoiceCommand } from './logic/voice';
@@ -46,9 +47,11 @@ function activePool(): number[] {
 
 let readGen = 0;
 let appVisible = true;
+// On the phone the foreground service keeps the app alive, so reading continues with the screen off.
+const NATIVE = Capacitor.isNativePlatform();
 
 function shouldRead() {
-  return appVisible && useStore.getState().settings.readAloud && !useVoiceUi.getState().listening && activePool().length > 0;
+  return (appVisible || NATIVE) && useStore.getState().settings.readAloud && !useVoiceUi.getState().listening && activePool().length > 0;
 }
 
 /** (Re)start the reading loop from slot 1, or stop it if reading is off. */
@@ -157,7 +160,8 @@ export async function cancelListening() {
   listenGen++;
   useVoiceUi.setState({ listening: false });
   await stopListening();
-  restartReading();
+  // Going to the background must not interrupt reading on the phone.
+  if (!NATIVE) restartReading();
 }
 
 /** Carry out a recognised command. Returns a short phrase to say back. */

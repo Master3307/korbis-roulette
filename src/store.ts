@@ -14,6 +14,8 @@ export interface Session {
   poolSize: number;
   /** Practice sessions are never counted in the overall statistics. */
   practice: boolean;
+  /** Who throws the ball in this session (e.g. "Werfer A"). Used to group the overall stats. */
+  thrower?: string;
   spins: Spin[];
 }
 
@@ -70,13 +72,13 @@ interface State {
 
   setTab(tab: Tab): void;
   showSessionStats(id: string): void;
-  startSession(opts: { name?: string; poolSize: number; practice: boolean }): void;
+  startSession(opts: { name?: string; thrower?: string; poolSize: number; practice: boolean }): void;
   addSpin(n: number): void;
   undoSpin(): void;
   replaceLastSpin(n: number): void;
   deleteSpin(sessionId: string, index: number): void;
   setPoolSize(size: number): void;
-  updateSession(id: string, patch: Partial<Pick<Session, 'name' | 'practice'>>): void;
+  updateSession(id: string, patch: Partial<Pick<Session, 'name' | 'practice' | 'thrower'>>): void;
   endSession(): void;
   resumeSession(id: string): void;
   deleteSession(id: string): void;
@@ -145,12 +147,13 @@ export const useStore = create<State>()(
       setTab: (tab) => set({ tab }),
       showSessionStats: (id) => set({ viewSessionId: id, tab: 'stats' }),
 
-      startSession: ({ name, poolSize, practice }) => {
+      startSession: ({ name, thrower, poolSize, practice }) => {
         const now = Date.now();
         const { lang } = get().settings;
         const session: Session = {
           id: uid(),
-          name: name?.trim() || STRINGS[lang].defaultSessionName(formatDateTime(now, lang)),
+          name: name?.trim() || [thrower?.trim(), STRINGS[lang].defaultSessionName(formatDateTime(now, lang))].filter(Boolean).join(' · '),
+          thrower: thrower?.trim() || undefined,
           createdAt: now,
           updatedAt: now,
           endedAt: null,
@@ -203,6 +206,7 @@ export const useStore = create<State>()(
                   ...s,
                   ...patch,
                   name: patch.name !== undefined ? patch.name.trim() || s.name : s.name,
+                  thrower: patch.thrower !== undefined ? patch.thrower.trim() || undefined : s.thrower,
                   updatedAt: Date.now(),
                 }
               : s,
@@ -283,6 +287,7 @@ function sanitize(persisted: unknown, current: State): State {
           name: String(s.name ?? ''),
           poolSize: clampPoolSize(s.poolSize),
           practice: !!s.practice,
+          thrower: typeof s.thrower === 'string' && s.thrower.trim() ? s.thrower.trim().slice(0, 30) : undefined,
           endedAt: s.endedAt ?? null,
           spins: Array.isArray(s.spins)
             ? s.spins

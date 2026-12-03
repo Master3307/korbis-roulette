@@ -2182,3 +2182,8 @@ b {
 .pick-row span { flex: 1; }
 .pick-save { display: flex; gap: 8px; margin-top: 8px; }
 .pick-save input { flex: 1; min-width: 0; }
+
+.thrower-picker { display: flex; flex-direction: column; gap: 8px; }
+.thrower-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.play-thrower { display: block; margin-top: 2px; padding: 2px 0; background: none; border: 0; color: var(--gold-hi); font: inherit; font-size: 0.85rem; text-align: left; }
+.play-thrower b { text-decoration: underline; font-weight: 700; }

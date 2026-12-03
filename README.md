@@ -38,6 +38,9 @@ A simple Android app (German / English) for logging roulette numbers in a
 - Portrait (default), landscape or automatic screen orientation.
 - Large, easy-to-read controls, text size setting, vibration, screen stays on.
 
+- **Throwers**: choose who throws when starting a session; "Werfer wechseln" starts the next
+  thrower's session in one tap; Stats → Gesamt has one button per thrower.
+
 ## Development
 
 Requirements: Node ≥ 20.19, pnpm, JDK 17, Android SDK (`ANDROID_HOME` or `android/local.properties`).

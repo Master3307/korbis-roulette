@@ -1,12 +1,29 @@
 // @vitest-environment jsdom
 import { useStore } from './store';
 import { analyzeSpins } from './logic/pool';
+import { nextThrower, throwersOf } from './ui/Thrower';
 
 const st = () => useStore.getState();
 const active = () => st().sessions.find((s) => s.id === st().activeId)!;
 
 beforeEach(() => {
   useStore.setState({ sessions: [], groups: [], activeId: null, viewSessionId: null, tab: 'play' });
+});
+
+describe('throwers', () => {
+  it('keeps the thrower on the session and names it by default', () => {
+    st().startSession({ thrower: ' Werfer A ', poolSize: 5, practice: false });
+    expect(active().thrower).toBe('Werfer A');
+    expect(active().name.startsWith('Werfer A · ')).toBe(true);
+  });
+
+  it('suggests the next unused thrower and lists throwers once', () => {
+    st().startSession({ thrower: 'Werfer A', poolSize: 5, practice: false });
+    st().startSession({ thrower: 'Werfer B', poolSize: 5, practice: false });
+    st().startSession({ thrower: 'Werfer A', poolSize: 5, practice: false });
+    expect(throwersOf(st().sessions).sort()).toEqual(['Werfer A', 'Werfer B']);
+    expect(nextThrower('Werfer', st().sessions, 'Werfer A')).toBe('Werfer C');
+  });
 });
 
 describe('store', () => {

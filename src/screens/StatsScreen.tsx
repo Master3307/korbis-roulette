@@ -18,6 +18,7 @@ import { Wheel } from '../ui/Wheel';
 import { wheelNeighbours } from '../logic/roulette';
 import { NB_SIDE } from '../logic/neighbours';
 import { groupHits, hotNumbers } from '../logic/stats';
+import { throwersOf } from '../ui/Thrower';
 import { openAbout } from '../ui/Extras';
 import { formatDecimal, formatPct, type Strings } from '../i18n/strings';
 
@@ -179,6 +180,7 @@ function OverallStats({ sessions }: { sessions: Session[] }) {
 function SessionPicker({ sessions, ids, onPick }: { sessions: Session[]; ids: string[]; onPick: (ids: string[] | null) => void }) {
   const t = useT();
   const groups = useStore((s) => s.groups);
+  const throwers = throwersOf(sessions);
   const saveGroup = useStore((s) => s.saveGroup);
   const deleteGroup = useStore((s) => s.deleteGroup);
   const [open, setOpen] = useState(false);
@@ -187,17 +189,27 @@ function SessionPicker({ sessions, ids, onPick }: { sessions: Session[]; ids: st
   const toggle = (id: string) => onPick(ids.includes(id) ? ids.filter((i) => i !== id) : [...ids, id]);
   return (
     <Card
-      title={t.pickTitle}
+      title={throwers.length ? t.throwerStatsTitle : t.pickTitle}
       right={
         <button className="info-btn" onClick={() => setOpen(!open)}>
           {open ? '▲' : '▼'} {t.pickChange}
         </button>
       }
     >
+      {throwers.length > 0 && <p className="hint">{t.throwerStatsHint}</p>}
       <div className="chip-list">
         <button className="btn btn-plain" onClick={() => onPick(null)}>
           {t.pickAll}
         </button>
+        {throwers.map((name) => {
+          const mine = sessions.filter((s) => s.thrower === name).map((s) => s.id);
+          const on = mine.length === ids.length && mine.every((i) => ids.includes(i));
+          return (
+            <button key={name} className={`btn ${on ? 'btn-gold' : 'btn-plain'}`} onClick={() => onPick(mine)}>
+              👤 {name}
+            </button>
+          );
+        })}
         {groups.map((g) => (
           <span key={g.id} className="group-chip">
             <button
