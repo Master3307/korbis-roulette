@@ -18,9 +18,26 @@ import com.getcapacitor.annotation.PermissionCallback;
     permissions = { @Permission(strings = { Manifest.permission.POST_NOTIFICATIONS }, alias = "notifications") }
 )
 public class BackgroundPlugin extends Plugin {
+    private static BackgroundPlugin instance;
+
+    @Override
+    public void load() {
+        instance = this;
+    }
+
+    /** The notification's Stop button: tell the app to stop reading. */
+    static void stopReading() {
+        if (instance != null) instance.notifyListeners("stopReading", new JSObject());
+    }
+
     @PluginMethod
     public void start(PluginCall call) {
-        ContextCompat.startForegroundService(getContext(), new Intent(getContext(), KeepAliveService.class));
+        Intent i = new Intent(getContext(), KeepAliveService.class);
+        i.putExtra("title", call.getString("title", ""));
+        i.putExtra("text", call.getString("text", ""));
+        i.putExtra("big", call.getString("big", ""));
+        i.putExtra("stop", call.getString("stop", "Stop"));
+        ContextCompat.startForegroundService(getContext(), i);
         call.resolve();
     }
 

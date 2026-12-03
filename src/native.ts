@@ -47,15 +47,25 @@ export async function applyOrientation(mode: Orientation) {
   }
 }
 
-const Background = registerPlugin<{ start(): Promise<void>; stop(): Promise<void>; requestNotifications(): Promise<{ granted: boolean }> }>('Background');
+const Background = registerPlugin<{ start(o: { title: string; text: string; big: string; stop: string }): Promise<void>; stop(): Promise<void>; addListener(e: 'stopReading', cb: () => void): Promise<{ remove(): Promise<void> }>; requestNotifications(): Promise<{ granted: boolean }> }>('Background');
 
 /** Foreground service so read-aloud keeps going with the screen off. */
-export async function applyBackground(on: boolean, askNotifications = false) {
+export interface BgInfo {
+  title: string;
+  text: string;
+  big: string;
+  stop: string;
+}
+
+/** Notification Stop button -> switch read aloud off. */
+export const onStopReading = (cb: () => void) => (isNative ? Background.addListener('stopReading', cb) : Promise.resolve(null));
+
+export async function applyBackground(on: boolean, info: BgInfo, askNotifications = false) {
   if (!isNative) return;
   try {
     if (on) {
       if (askNotifications) await Background.requestNotifications(); // Android 13+; the service runs even if denied
-      await Background.start();
+      await Background.start(info);
     }
     else await Background.stop();
   } catch {

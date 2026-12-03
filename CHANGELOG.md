@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.4 – 2026-12-03
+- The reading notification is useful: shows the last number and the whole pool (expand it), updates
+  with every spin, tap opens the app, and a **Stopp** button switches reading off.
+
 ## 1.9.3 – 2026-12-03
 
 - Permissions are explained first: turning on read aloud (notification) or using voice input

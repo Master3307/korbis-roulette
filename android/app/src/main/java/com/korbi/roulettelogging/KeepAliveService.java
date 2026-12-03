@@ -17,13 +17,29 @@ public class KeepAliveService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent != null && "STOP".equals(intent.getAction())) {
+            BackgroundPlugin.stopReading();
+            stopSelf();
+            return START_NOT_STICKY;
+        }
         NotificationManager nm = getSystemService(NotificationManager.class);
         if (Build.VERSION.SDK_INT >= 26) {
             nm.createNotificationChannel(new NotificationChannel("keepalive", "Korbi's Roulette", NotificationManager.IMPORTANCE_LOW));
         }
         PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, "keepalive") : new Notification.Builder(this);
-        Notification n = b.setContentTitle("Korbi's Roulette 2/3").setContentText("Vorlesen / Sprache läuft").setSmallIcon(getApplicationInfo().icon).setContentIntent(open).setOngoing(true).build();
+        Intent stop = new Intent(this, KeepAliveService.class).setAction("STOP");
+        PendingIntent stopPi = PendingIntent.getService(this, 1, stop, PendingIntent.FLAG_IMMUTABLE);
+        String big = intent == null ? "" : intent.getStringExtra("big");
+        b.setContentTitle(intent == null ? "" : intent.getStringExtra("title"))
+            .setContentText(intent == null ? "" : intent.getStringExtra("text"))
+            .setSmallIcon(getApplicationInfo().icon)
+            .setContentIntent(open)
+            .setOnlyAlertOnce(true)
+            .setOngoing(true)
+            .addAction(0, intent == null ? "Stop" : intent.getStringExtra("stop"), stopPi);
+        if (big != null && !big.isEmpty()) b.setStyle(new Notification.BigTextStyle().bigText(big));
+        Notification n = b.build();
         if (Build.VERSION.SDK_INT >= 29) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
         else startForeground(1, n);
         if (lock == null) lock = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "korbi:keepalive");

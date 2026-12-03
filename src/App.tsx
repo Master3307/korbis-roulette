@@ -9,7 +9,8 @@ import { PlayScreen } from './screens/PlayScreen';
 import { StatsScreen } from './screens/StatsScreen';
 import { SessionsScreen } from './screens/SessionsScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
-import { applyBackground, applyKeepAwake, applyOrientation, setupStatusBar, tapFeedback } from './native';
+import { analyzeSpins } from './logic/pool';
+import { applyBackground, onStopReading, applyKeepAwake, applyOrientation, setupStatusBar, tapFeedback } from './native';
 import { initVoiceControl, registerVoiceHelp, setAppVisible } from './voiceControl';
 import { openVoiceHelpSheet } from './ui/VoiceUi';
 import { openHowTo } from './ui/Extras';
@@ -63,9 +64,21 @@ export function App() {
         const t = STRINGS[st.settings.lang];
         ask = await confirmDialog({ title: t.bgPermTitle, message: t.bgPermMsg, confirmLabel: t.permOk, cancelLabel: t.permLater });
       }
-      applyBackground(readAloud, ask);
+      const t = STRINGS[st.settings.lang];
+      const s = st.sessions.find((x) => x.id === st.activeId);
+      const pool = s ? analyzeSpins(s.spins).recency.slice(0, s.poolSize) : [];
+      applyBackground(
+        readAloud,
+        { title: t.bgNotifTitle, text: pool.length ? t.bgNotifLast(pool[0]) : '', big: pool.length ? t.bgNotifPool(pool.join(' · ')) : '', stop: t.bgNotifStop },
+        ask,
+      );
     })();
   }, [readAloud, spinCount]);
+
+  useEffect(() => {
+    const stop = onStopReading(() => useStore.getState().updateSettings({ readAloud: false }));
+    return () => void stop.then((h) => h?.remove());
+  }, []);
 
   useEffect(() => {
     setupStatusBar();
